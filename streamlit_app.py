@@ -184,7 +184,7 @@ def _export_results(bundle: dict) -> bytes:
 
 
 def _gantt_figure(schedule: pd.DataFrame, dark: bool) -> go.Figure:
-    colors = {"setup": "#f3a64a", "processing": "#5478ed"}
+    colors = {"setup": "#e8bd9f", "processing": "#d97757"}
     figure = go.Figure()
     figure.add_trace(go.Bar(
         x=schedule["setup_time"], y=schedule["machine_id"], base=schedule["setup_start"],
@@ -241,12 +241,12 @@ def _render_results(bundle: dict, dark: bool) -> None:
         convergence = go.Figure()
         convergence.add_trace(go.Scatter(
             x=history["generation"], y=history["best_so_far"], mode="lines", name="Z tốt nhất",
-            line={"color": "#5478ed", "width": 3}, fill="tozeroy", fillcolor="rgba(84,120,237,.10)",
+            line={"color": "#d97757", "width": 3}, fill="tozeroy", fillcolor="rgba(217,119,87,.12)",
             hovertemplate="Thế hệ %{x}<br>Z tốt nhất: %{y:.2f}<extra></extra>",
         ))
         convergence.add_trace(go.Scatter(
             x=history["generation"], y=history["population_average"], mode="lines", name="Z trung bình",
-            line={"color": "#f3a64a", "width": 2, "dash": "dot"},
+            line={"color": "#788c5d", "width": 2, "dash": "dot"},
             hovertemplate="Thế hệ %{x}<br>Z trung bình: %{y:.2f}<extra></extra>",
         ))
         convergence.update_layout(
@@ -282,43 +282,47 @@ def _render_results(bundle: dict, dark: bool) -> None:
 
 def main() -> None:
     _init_state()
-    dark = st.session_state.get("dark_mode", True)
-    background = "#0b1020" if dark else "#f4f7fb"
-    panel = "#111a2e" if dark else "#ffffff"
-    border = "#24314a" if dark else "#e4eaf2"
-    text = "#edf2ff" if dark else "#172033"
-    muted = "#91a0b8" if dark else "#65748b"
+    dark = st.session_state.get("dark_mode", False)
+    background = "#191816" if dark else "#faf9f5"
+    panel = "#23211e" if dark else "#fffefa"
+    border = "#3d3933" if dark else "#e8e6dc"
+    text = "#f1eee8" if dark else "#242321"
+    muted = "#aaa399" if dark else "#77736c"
+    accent = "#e38b6d" if dark else "#d97757"
+    soft_accent = "#46332b" if dark else "#f3e5da"
     st.markdown(f"""
     <style>
       :root {{ color-scheme: {'dark' if dark else 'light'}; }}
       [data-testid="stAppViewContainer"] {{ background: {background}; color: {text}; }}
       [data-testid="stHeader"] {{ background: transparent; }}
-      [data-testid="stSidebar"] {{ background: {panel}; border-right: 1px solid {border}; }}
-      .block-container {{ max-width: 1440px; padding-top: 1.4rem; padding-bottom: 3rem; }}
+      [data-testid="stSidebar"] {{ background: {background}; border-right: 1px solid {border}; }}
+      .block-container {{ max-width: 1320px; padding-top: 2rem; padding-bottom: 4rem; }}
       h1,h2,h3,h4,p, label {{ color: {text}; }}
       [data-testid="stCaptionContainer"], small {{ color: {muted}; }}
-      [data-testid="stTabs"] button {{ border-radius: 10px 10px 0 0; }}
-      [data-testid="stMetric"] {{ background: {panel}; border: 1px solid {border}; border-radius: 16px; padding: 14px 18px; }}
-      [data-testid="stFileUploader"] section {{ background: {panel}; border: 1px dashed {border}; border-radius: 14px; }}
-      [data-baseweb="input"] input, [data-baseweb="textarea"] textarea {{ background: {panel}; color: {text}; border-color: {border}; }}
-      [data-baseweb="select"] > div, [data-testid="stNumberInput"] button {{ background: {panel}; color: {text}; border-color: {border}; }}
+      [data-testid="stTabs"] button {{ border-radius: 0; }}
+      [data-testid="stTabs"] [aria-selected="true"] {{ color: {accent}; border-bottom-color: {accent}; }}
+      [data-testid="stFileUploader"] section {{ background: transparent; border: 1px dashed {border}; border-radius: 8px; }}
+      [data-baseweb="input"] input, [data-baseweb="textarea"] textarea {{ background: {panel}; color: {text}; border-color: {border}; border-radius: 7px; }}
+      [data-baseweb="select"] > div, [data-testid="stNumberInput"] button {{ background: {panel}; color: {text}; border-color: {border}; border-radius: 7px; }}
       [data-testid="stCheckbox"] label, [data-testid="stRadio"] label {{ color: {text}; }}
-      .hero {{ padding: 25px 28px; border: 1px solid {border}; border-radius: 22px;
-        background: linear-gradient(115deg, {'#172341' if dark else '#eaf1ff'}, {panel} 72%);
-        margin: 10px 0 24px; }}
-      .hero-eyebrow {{ color: #7895ff; font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }}
-      .hero-title {{ color: {text}; font-size: clamp(28px,3vw,40px); line-height: 1.1; font-weight: 750; margin: 10px 0 8px; }}
+      .hero {{ padding: 12px 0 25px; margin: 4px 0 28px; border-bottom: 1px solid {border}; }}
+      .hero-eyebrow {{ color: {accent}; font-size: 11px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }}
+      .hero-title {{ color: {text}; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(32px,3.5vw,46px); line-height: 1.1; font-weight: 500; margin: 12px 0 10px; }}
       .hero-copy {{ color: {muted}; font-size: 15px; max-width: 760px; margin: 0; }}
-      .section-kicker {{ color: #7895ff; font-size: 11px; font-weight: 800; letter-spacing: .15em; margin-bottom: 4px; }}
-      .metric-card {{ background: {panel}; border: 1px solid {border}; border-radius: 16px; padding: 16px 18px; min-height: 120px; margin: 4px 0 10px; }}
-      .metric-label {{ color: {muted}; font-size: 12px; font-weight: 600; }}
-      .metric-value {{ color: {text}; font-size: 27px; font-weight: 760; margin: 8px 0 5px; }}
+      .section-kicker {{ color: {accent}; font-size: 10px; font-weight: 750; letter-spacing: .14em; margin: 26px 0 5px; }}
+      .metric-card {{ background: transparent; border: 0; border-right: 1px solid {border}; border-radius: 0; padding: 8px 18px; min-height: 76px; margin: 4px 0 22px; }}
+      .metric-label {{ color: {muted}; font-size: 12px; font-weight: 500; }}
+      .metric-value {{ color: {text}; font-family: Georgia, 'Times New Roman', serif; font-size: 27px; font-weight: 500; margin: 7px 0 2px; }}
       .metric-note {{ color: {muted}; font-size: 11px; }}
-      .blue {{ border-top: 3px solid #5478ed; }} .purple {{ border-top: 3px solid #9b72e8; }}
-      .green {{ border-top: 3px solid #37b98a; }} .orange {{ border-top: 3px solid #f3a64a; }}
-      div[data-testid="stForm"] {{ border: 1px solid {border}; border-radius: 18px; padding: 20px; background: {panel}; }}
-      div[data-testid="stExpander"] {{ border: 1px solid {border}; border-radius: 14px; }}
-      .stButton button, .stDownloadButton button {{ border-radius: 10px; font-weight: 650; }}
+      .blue, .purple, .green, .orange {{ border: 0; }}
+      div[data-testid="stForm"] {{ border: 0; border-top: 1px solid {border}; border-radius: 0; padding: 18px 0 0; background: transparent; }}
+      div[data-testid="stExpander"] {{ border: 0; border-top: 1px solid {border}; border-radius: 0; }}
+      .stButton button, .stDownloadButton button, [data-testid="stFormSubmitButton"] button {{ border-radius: 7px; font-weight: 600; }}
+      [data-testid="stFormSubmitButton"] button {{ background: {accent}; color: #fffdf9; border: 1px solid {accent}; }}
+      [data-testid="stFormSubmitButton"] button:hover {{ background: {'#c76e51' if dark else '#c76d4e'}; border-color: {'#c76e51' if dark else '#c76d4e'}; color: white; }}
+      [data-testid="stSidebar"] [data-testid="stBaseButton-secondary"] {{ background: transparent; border: 1px solid {border}; color: {text}; }}
+      h2, h3 {{ font-family: Georgia, 'Times New Roman', serif; font-weight: 500; }}
+      [data-testid="stAlert"] {{ border-radius: 7px; }}
       hr {{ border-color: {border}; }}
     </style>
     """, unsafe_allow_html=True)
